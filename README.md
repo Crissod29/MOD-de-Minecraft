@@ -1,9 +1,4 @@
-# Vigia nocturno
-
-## Setup
-
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
-
-## License
-
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+# MOD-de-Minecraft7
+#CRISTIAN ALDAHIR GARCIA BANDA   24979  
+#KARLA GUADALUPE CRUZ MONTES   25022
+#OMAR ALEJANDRO HERNANDEZ HERNANDEZ    24640

@@ -1,27 +1,58 @@
 package com.utsc.vigianocturno;
 
+import com.utsc.vigianocturno.dron.GestorDronAtaque;
 import net.fabricmc.api.ModInitializer;
-
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class VigiaNocturno implements ModInitializer {
 	public static final String MOD_ID = "vigia-nocturno";
-
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	public static final GestorDronAtaque GESTOR_DRON = new GestorDronAtaque();
 
 	@Override
 	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
+		LOGGER.info("Inicializando Vigía Nocturno...");
 
-		LOGGER.info("Hello Fabric world!");
+		ServerTickEvents.END_SERVER_TICK.register(GESTOR_DRON::onServerTick);
+
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			dispatcher.register(CommandManager.literal("attack")
+					.then(CommandManager.literal("on")
+							.executes(ctx -> {
+								if (ctx.getSource().getEntity() instanceof ServerPlayerEntity player) {
+									GESTOR_DRON.activar(player);
+									return 1;
+								}
+								ctx.getSource().sendFeedback(() -> Text.literal("§cSolo un jugador puede desplegar el dron."), false);
+								return 0;
+							}))
+					.then(CommandManager.literal("of")
+							.executes(ctx -> {
+								if (ctx.getSource().getEntity() instanceof ServerPlayerEntity player) {
+									GESTOR_DRON.desactivar(player);
+									return 1;
+								}
+								ctx.getSource().sendFeedback(() -> Text.literal("§cSolo un jugador puede retirar el dron."), false);
+								return 0;
+							}))
+					.executes(ctx -> {
+						if (ctx.getSource().getEntity() instanceof ServerPlayerEntity player) {
+							GESTOR_DRON.alternar(player);
+							return 1;
+						}
+						ctx.getSource().sendFeedback(() -> Text.literal("§cSolo un jugador puede desplegar el dron."), false);
+						return 0;
+					})
+			);
+		});
 	}
 
 	public static Identifier id(String path) {

@@ -5,6 +5,7 @@ import com.utsc.vigianocturno.ia.*;
 import com.utsc.vigianocturno.mundo.DetectorMobs;
 import com.utsc.vigianocturno.mundo.LectorTerreno;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,6 +54,20 @@ public class GestorEventos {
             metricas.danioRecibidoTotal += (saludAnterior - saludActual);
         }
         saludAnterior = saludActual;
+
+        // Comprobar si el jugador llegó a su destino (casa / punto marcado)
+        Celda dest = this.destinoActual;
+        if (dest != null) {
+            double distDestino = Math.hypot(
+                    (dest.x + 0.5) - client.player.getX(),
+                    (dest.z + 0.5) - client.player.getZ()
+            );
+            if (distDestino <= 2.5) {
+                this.destinoActual = null;
+                this.rutaVigente = ResultadoRuta.vacia();
+                client.player.sendMessage(Text.literal("§a[Vigía] ¡Has llegado a tu destino!"), false);
+            }
+        }
 
         List<DatosMob> mobs = detector.detectar(client, cfg.radioDeteccion);
         List<ZonaRiesgo> nuevasZonas = evaluador.evaluar(mobs, cfg);
